@@ -25,8 +25,8 @@ public class Entry implements ModInitializer {
     }
 
     public static void handleVillagerInteraction(ServerPlayer player, AbstractVillager villager) {
-        if (villager.getTags().contains("editing")) {
-            player.displayClientMessage(Component.literal("有人正在修改該商人"), true);
+        if (villager.entityTags().contains("editing")) {
+            player.sendOverlayMessage(Component.literal("有人正在修改該商人"));
             return;
         }
 

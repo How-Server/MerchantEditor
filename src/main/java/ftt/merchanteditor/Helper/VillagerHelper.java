@@ -93,7 +93,7 @@ public class VillagerHelper {
     public static GuiElementBuilder getCurrentProfessionElement(AbstractVillager merchant) {
 
         if (!(merchant instanceof Villager villager)) {
-            return new GuiElementBuilder().setItem(Items.BLACK_STAINED_GLASS_PANE).hideTooltip();
+            return new GuiElementBuilder().setItem(Items.STAINED_GLASS_PANE.black()).hideTooltip();
         }
         VillagerData data = villager.getVillagerData();
         ResourceKey<VillagerProfession> current = data.profession().unwrapKey().orElse(professions.getFirst().key);
@@ -118,7 +118,7 @@ public class VillagerHelper {
 
     public static GuiElementBuilder getCurrentTypeElement(AbstractVillager merchant) {
         if (!(merchant instanceof Villager villager)) {
-            return new GuiElementBuilder().setItem(Items.BLACK_STAINED_GLASS_PANE).hideTooltip();
+            return new GuiElementBuilder().setItem(Items.STAINED_GLASS_PANE.black()).hideTooltip();
         }
         VillagerData data = villager.getVillagerData();
         ResourceKey<VillagerType> current = data.type().unwrapKey().orElse(types.getFirst().key);
@@ -142,7 +142,7 @@ public class VillagerHelper {
 
     public static GuiElementBuilder getCurrentLevelElement(AbstractVillager merchant) {
         if (!(merchant instanceof Villager villager)) {
-            return new GuiElementBuilder().setItem(Items.BLACK_STAINED_GLASS_PANE).hideTooltip();
+            return new GuiElementBuilder().setItem(Items.STAINED_GLASS_PANE.black()).hideTooltip();
         }
         int level = Math.min(5, villager.getVillagerData().level());
 

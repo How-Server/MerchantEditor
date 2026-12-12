@@ -2,7 +2,6 @@ package ftt.merchanteditor;
 
 import ftt.merchanteditor.Helper.TradeHelper;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.ContainerListener;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -11,20 +10,30 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.trading.ItemCost;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 public class TradeInventory {
     final int maxTradeSlotCount = 99;  // TODO: dynamic size?
-    SimpleContainer inv = new SimpleContainer(maxTradeSlotCount * 3);
+    private final List<Runnable> listeners = new ArrayList<>();
+    // 26.4 removed SimpleContainer listeners; notify on setChanged() like ContainerListener did
+    SimpleContainer inv = new SimpleContainer(maxTradeSlotCount * 3) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            listeners.forEach(Runnable::run);
+        }
+    };
     final int[] offerMaxUses = new int[maxTradeSlotCount];
 
     public TradeInventory() {
         Arrays.fill(offerMaxUses, Integer.MAX_VALUE);
     }
 
-    public void addListener(ContainerListener listener) {
-        inv.addListener(listener);
+    public void addListener(Runnable listener) {
+        listeners.add(listener);
     }
 
     public int getMaxUse(int slot) {
@@ -47,7 +56,7 @@ public class TradeInventory {
     }
 
     public Slot getSlot(int index) {
-        return new Slot(inv, index, 0, 0);
+        return new Slot(inv, index, 0, 0, Slot.Section.CONTAINER);
     }
 
     public int getMaxTradeSlotCount() {

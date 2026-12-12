@@ -12,14 +12,14 @@ public abstract class NoRestockMixin {
 
     @Inject(method = "restock", at = @At("HEAD"), cancellable = true)
     private void merchanteditor$cancelRestock(CallbackInfo ci) {
-        if (((Villager) (Object) this).getTags().contains("official")) {
+        if (((Villager) (Object) this).entityTags().contains("official")) {
             ci.cancel();
         }
     }
 
     @Inject(method = "allowedToRestock", at = @At("HEAD"), cancellable = true)
     private void merchanteditor$denyCanRestock(CallbackInfoReturnable<Boolean> cir) {
-        if (((Villager) (Object) this).getTags().contains("official")) {
+        if (((Villager) (Object) this).entityTags().contains("official")) {
             cir.setReturnValue(false);
         }
     }

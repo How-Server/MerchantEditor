@@ -22,7 +22,7 @@ public class MerchantMaxUseGUI extends AnvilInputGui {
 
         this.setSlot(1, new GuiElementBuilder(Items.PAPER)
                 .setName(Component.literal("上方輸入新次數，左側還原舊次數")));
-        this.setSlot(2, new GuiElementBuilder(Items.LIME_WOOL)
+        this.setSlot(2, new GuiElementBuilder(Items.WOOL.lime())
                 .setName(Component.literal("儲存"))
                 .setCallback((index, type, action, gui) -> {
                     int parsed = parseOrDefault(this.pending, current);
@@ -41,11 +41,11 @@ public class MerchantMaxUseGUI extends AnvilInputGui {
     }
 
     @Override
-    public void onClose() {
+    public void onRemoved() {
         if (this.parentEditor != null) {
             this.parentEditor.open();
         }
-        super.onClose();
+        super.onRemoved();
     }
 
     private static int parseOrDefault(String s, int def) {

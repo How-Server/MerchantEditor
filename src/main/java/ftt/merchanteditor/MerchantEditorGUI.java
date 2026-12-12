@@ -2,7 +2,7 @@ package ftt.merchanteditor;
 
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
-import eu.pb4.sgui.api.elements.GuiElementInterface;
+import eu.pb4.sgui.api.elements.GuiElement;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import ftt.merchanteditor.Helper.TradeHelper;
 import ftt.merchanteditor.Helper.VillagerHelper;
@@ -54,7 +54,7 @@ public class MerchantEditorGUI extends SimpleGui {
     }
 
     @Override
-    public boolean onClick(int index, ClickType type, net.minecraft.world.inventory.ClickType action, GuiElementInterface element) {
+    public boolean onClick(int index, ClickType type, net.minecraft.world.inventory.ContainerInput action, GuiElement element) {
         if (type.isMiddle || (!type.isLeft && !type.isRight) || type == ClickType.MOUSE_DOUBLE_CLICK) {
             return super.onClick(index, type, action, element);
         }
@@ -65,7 +65,7 @@ public class MerchantEditorGUI extends SimpleGui {
 
 
         boolean isLeft = type.isLeft;
-        if (getSlot(index).getItemStack().getItem() != Items.BLACK_STAINED_GLASS_PANE) {
+        if (getGuiElement(index).getItemStack().getItem() != Items.STAINED_GLASS_PANE.black()) {
             player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.5F, isLeft ? 1F : 0.9F);
         }
 
@@ -89,17 +89,17 @@ public class MerchantEditorGUI extends SimpleGui {
     private void initMenu() {
         setTitle(Component.literal("編輯交易：" + merchant.getName().getString()));
         for (int i = 0; i < 54; i++) {
-            setSlot(i, new GuiElementBuilder(Items.BLACK_STAINED_GLASS_PANE).hideTooltip());
+            setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.black()).hideTooltip());
         }
 
-        setSlot(scrollPageUpIndex, new GuiElementBuilder(Items.BLUE_STAINED_GLASS_PANE).setName(Component.literal("往上滾動")).addLoreLine(Component.literal("按住shift可跳一頁")));
-        setSlot(scrollPageDownIndex, new GuiElementBuilder(Items.BLUE_STAINED_GLASS_PANE).setName(Component.literal("往下滾動")).addLoreLine(Component.literal("按住shift可跳一頁")));
+        setSlot(scrollPageUpIndex, new GuiElementBuilder(Items.STAINED_GLASS_PANE.blue()).setName(Component.literal("往上滾動")).addLoreLine(Component.literal("按住shift可跳一頁")));
+        setSlot(scrollPageDownIndex, new GuiElementBuilder(Items.STAINED_GLASS_PANE.blue()).setName(Component.literal("往下滾動")).addLoreLine(Component.literal("按住shift可跳一頁")));
         setSlot(renameIndex, new GuiElementBuilder(Items.NAME_TAG).setName(Component.literal("修改名稱")).setCallback(this::callRenameGUI));
         setSlot(changeTypeIndex, new GuiElementBuilder(Items.CARTOGRAPHY_TABLE).setName(Component.literal("生態")));
         setSlot(changeProfessionIndex, new GuiElementBuilder(Items.IRON_AXE).setName(Component.literal("工作")));
         setSlot(changeLevelIndex, new GuiElementBuilder(Items.EXPERIENCE_BOTTLE).setName(Component.literal("階級")));
-        setSlot(cancelChangeIndex, new GuiElementBuilder(Items.RED_WOOL).setName(Component.literal("取消")).setCallback(this::cancelChanges));
-        setSlot(saveChangeIndex, new GuiElementBuilder(Items.LIME_WOOL).setName(Component.literal("儲存")).setCallback(this::saveChanges));
+        setSlot(cancelChangeIndex, new GuiElementBuilder(Items.WOOL.red()).setName(Component.literal("取消")).setCallback(this::cancelChanges));
+        setSlot(saveChangeIndex, new GuiElementBuilder(Items.WOOL.lime()).setName(Component.literal("儲存")).setCallback(this::saveChanges));
 
         updateMenu();
     }
@@ -123,13 +123,13 @@ public class MerchantEditorGUI extends SimpleGui {
             if (!isValid) {
                 checkItemElement.setItem(Items.BARRIER);
             } else if (isEmpty) {
-                checkItemElement.setItem(Items.BLACK_STAINED_GLASS);
+                checkItemElement.setItem(Items.STAINED_GLASS.black());
             } else if (maxUse == 0) {
-                checkItemElement.setItem(Items.RED_STAINED_GLASS);
+                checkItemElement.setItem(Items.STAINED_GLASS.red());
             } else if (maxUse == Integer.MAX_VALUE) {
-                checkItemElement.setItem(Items.LIME_STAINED_GLASS);
+                checkItemElement.setItem(Items.STAINED_GLASS.lime());
             } else {
-                checkItemElement.setItem(Items.YELLOW_STAINED_GLASS);
+                checkItemElement.setItem(Items.STAINED_GLASS.yellow());
             }
             String maxUseString = maxUse == 0 ? "停用" : maxUse == Integer.MAX_VALUE ? "無限制" : Integer.toString(maxUse);
             ChatFormatting color = isValid ? ChatFormatting.GREEN : ChatFormatting.RED;
@@ -143,9 +143,9 @@ public class MerchantEditorGUI extends SimpleGui {
 
             setSlot(i * 9, checkItemElement);
             // Link the trade inventory to menu
-            setSlotRedirect(i * 9 + 1, inv.getSlot(invSlot * 3));
-            setSlotRedirect(i * 9 + 2, inv.getSlot(invSlot * 3 + 1));
-            setSlotRedirect(i * 9 + 3, inv.getSlot(invSlot * 3 + 2));
+            setSlot(i * 9 + 1, inv.getSlot(invSlot * 3));
+            setSlot(i * 9 + 2, inv.getSlot(invSlot * 3 + 1));
+            setSlot(i * 9 + 3, inv.getSlot(invSlot * 3 + 2));
         }
 
         // Control panel
@@ -233,7 +233,7 @@ public class MerchantEditorGUI extends SimpleGui {
 
 
     private void registerListener() {
-        inv.addListener(sender -> updateMenu());
+        inv.addListener(this::updateMenu);
     }
 
     @Override

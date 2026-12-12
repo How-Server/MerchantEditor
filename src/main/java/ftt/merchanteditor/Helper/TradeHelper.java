@@ -2,7 +2,6 @@ package ftt.merchanteditor.Helper;
 
 import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -12,9 +11,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.trading.ItemCost;
-
-import java.util.Map;
-import java.util.Optional;
 
 public class TradeHelper {
 
@@ -40,7 +36,7 @@ public class TradeHelper {
     public static void markMerchantEdited(AbstractVillager merchant) {
         merchant.addTag("official"); // will stay here so we know it's edited by plugin
         merchant.setNoAi(true);
-        merchant.setInvulnerable(true);
+        merchant.setPermanentlyInvulnerable(true);
         merchant.setSilent(true);
         if (merchant instanceof Villager v) {
             v.getGossips().clear();
@@ -56,11 +52,8 @@ public class TradeHelper {
     public static ItemCost getFixedTradedItem(ItemStack sourceItem) {
         return new ItemCost(sourceItem.getItem(), sourceItem.getCount()).withComponents((builder -> {
             DataComponentPatch changes = sourceItem.getComponentsPatch();
-            for (Map.Entry<DataComponentType<?>, Optional<?>> item : changes.entrySet()) {
-                if (item.getValue().isEmpty()) {
-                    continue;
-                }
-                TypedDataComponent<?> component = TypedDataComponent.createUnchecked(item.getKey(), item.getValue().get());
+            // only components the stack sets; removed ones (old: empty Optional) are skipped
+            for (TypedDataComponent<?> component : changes.split().added()) {
                 builder.expect(component);
             }
             return builder;
